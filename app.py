@@ -41,7 +41,13 @@ def index():
 def add_student():
     name = request.form['name']
     grade = request.form['grade']
-    students.append({'name': name, 'grade': grade})
+    try:
+        grade = float(grade)
+        if not (0 <= grade <= 100):
+            return "Error: Grade must be between 0 and 100."
+        students.append({'name': name, 'grade': grade})
+    except ValueError:
+        return "Error: Grade must be a number."
     return redirect('/')
 
 @app.route('/average_grade')
