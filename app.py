@@ -1,8 +1,37 @@
 from flask import Flask, render_template_string, request, redirect
+from grades import calculate_average, get_highest_grade, is_valid_grade, get_status
 
 app = Flask(__name__)
 
 students = []
+
+@app.context_processor
+def utility_processor():
+    def count_students():
+        return len(students)
+
+    def average_grade():
+        if not students:
+            return 0
+        total_grade = sum(student['grade'] for student in students)
+        average_grade = total_grade / len(students)
+        return f"Average Grade: {average_grade:.2f}"
+
+    def highest_grade():
+        if not students:
+            return 0
+        highest_grade = max(student['grade'] for student in students)
+        return f"Highest Grade: {highest_grade}"
+
+    def passed_students():
+        passed = [student for student in students if get_status(student['grade']) == 'Passed']
+        return f"Passed Students: {len(passed)}"
+
+    def failed_students():
+        failed = [student for student in students if get_status(student['grade']) == 'Failed']
+        return f"Failed Students: {len(failed)}"
+
+    return dict(count_students=count_students, average_grade=average_grade, highest_grade=highest_grade, passed_students=passed_students, failed_students=failed_students)
 
 @app.route('/')
 def index():
@@ -38,11 +67,11 @@ def index():
                 {% endfor %}
             </table>
             <h2>Statistics</h2>
-            <p>Number of Students: {{ count_students() }}</p>
-            <p>Average Grade: {{ average_grade() }}</p>
-            <p>Highest Grade: {{ highest_grade() }}</p>
-            <p>Passed Students: {{ passed_students() }}</p>
-            <p>Failed Students: {{ failed_students() }}</p>
+            {{ count_students() }}
+            {{ average_grade() }}
+            {{ highest_grade() }}
+            {{ passed_students() }}
+            {{ failed_students() }}
         </body>
         </html>
     ''')
@@ -60,40 +89,11 @@ def add_student():
         return "Error: Grade must be a number."
     return redirect('/')
 
-@app.route('/average_grade')
-def average_grade():
-    if not students:
-        return "No students registered."
-    total_grade = sum(student['grade'] for student in students)
-    average_grade = total_grade / len(students)
-    return f"Average Grade: {average_grade:.2f}"
-
-@app.route('/highest_grade')
-def highest_grade():
-    if not students:
-        return "No students registered."
-    highest_grade = max(student['grade'] for student in students)
-    return f"Highest Grade: {highest_grade}"
-
 @app.route('/delete/<int:id>')
 def delete_student(id):
     global students
     students = [student for student in students if student['id'] != id]
     return redirect('/')
-
-@app.route('/count_students')
-def count_students():
-    return f"Number of Students: {len(students)}"
-
-@app.route('/passed_students')
-def passed_students():
-    passed = [student for student in students if get_status(student['grade']) == 'Passed']
-    return f"Passed Students: {len(passed)}"
-
-@app.route('/failed_students')
-def failed_students():
-    failed = [student for student in students if get_status(student['grade']) == 'Failed']
-    return f"Failed Students: {len(failed)}"
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)
