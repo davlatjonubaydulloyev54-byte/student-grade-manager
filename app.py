@@ -37,6 +37,12 @@ def index():
                 </tr>
                 {% endfor %}
             </table>
+            <h2>Statistics</h2>
+            <p>Number of Students: {{ count_students() }}</p>
+            <p>Average Grade: {{ average_grade() }}</p>
+            <p>Highest Grade: {{ highest_grade() }}</p>
+            <p>Passed Students: {{ passed_students() }}</p>
+            <p>Failed Students: {{ failed_students() }}</p>
         </body>
         </html>
     ''')
@@ -47,7 +53,7 @@ def add_student():
     grade = request.form['grade']
     try:
         grade = float(grade)
-        if not (0 <= grade <= 100):
+        if not is_valid_grade(grade):
             return "Error: Grade must be between 0 and 100."
         students.append({'id': len(students) + 1, 'name': name, 'grade': grade})
     except ValueError:
@@ -78,6 +84,16 @@ def delete_student(id):
 @app.route('/count_students')
 def count_students():
     return f"Number of Students: {len(students)}"
+
+@app.route('/passed_students')
+def passed_students():
+    passed = [student for student in students if get_status(student['grade']) == 'Passed']
+    return f"Passed Students: {len(passed)}"
+
+@app.route('/failed_students')
+def failed_students():
+    failed = [student for student in students if get_status(student['grade']) == 'Failed']
+    return f"Failed Students: {len(failed)}"
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000)
