@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Grades</title>
+</head>
+<body>
+    <h1>Student Grades</h1>
+    <form method="post" action="/add">
+        <label for="student">Student:</label>
+        <input type="text" id="student" name="student" required>
+        <label for="grade">Grade:</label>
+        <input type="text" id="grade" name="grade" required>
+        <button type="submit">Add Grade</button>
+    </form>
+    <ul>
+        {% for student, grade in grades.items() %}
+            <li>{{ student }}: {{ grade }} <a href="/delete/{{ student }}">Delete</a></li>
+        {% endfor %}
+    </ul>
+</body>
+</html>
