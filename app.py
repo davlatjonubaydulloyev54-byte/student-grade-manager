@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request, redirect, url_for, jsonify
 
 app = Flask(__name__)
 
@@ -21,6 +21,10 @@ def delete_grade(student):
     if student in grades:
         del grades[student]
     return redirect(url_for('index'))
+
+@app.route('/api/students')
+def api_students():
+    return jsonify(list(grades.keys()))
 
 if __name__ == '__main__':
     app.run(debug=True)
