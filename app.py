@@ -26,5 +26,15 @@ def delete_grade(student):
 def api_students():
     return jsonify(list(grades.keys()))
 
+@app.route('/api/average')
+def api_average():
+    total = 0.0
+    count = 0
+    for grade in grades.values():
+        if isinstance(grade, (int, float)):
+            total += grade
+            count += 1
+    return jsonify(total / count if count > 0 else 0.0)
+
 if __name__ == '__main__':
     app.run(debug=True)
